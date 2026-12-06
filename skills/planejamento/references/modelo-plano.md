@@ -20,6 +20,7 @@ etapa_atual: null
 - Inclui:
 - Não inclui:
 - Restrições:
+- Modo de execução: <omitido no plano padrão; use "teste-primeiro" somente com --com-testes>
 
 ## Decisões e premissas
 
