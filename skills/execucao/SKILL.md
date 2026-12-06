@@ -1,0 +1,32 @@
+---
+name: execucao
+description: Executa um plano de implementação aprovado salvo em .devskill/plans e registra o progresso. Use quando o usuário pedir a execução ou a retomada de um plano existente.
+---
+
+# Execução
+
+Execute o plano aprovado correspondente à tarefa atual. O plano salvo é a fonte de verdade; não dependa apenas do contexto da conversa nem amplie o escopo por conta própria.
+
+## Fluxo de trabalho
+
+1. Confirme a raiz do repositório e leia `.devskill/plans/index.md`. Identifique o plano aprovado que corresponde à tarefa.
+2. Se não houver um plano correspondente ou houver mais de uma correspondência possível, não altere o código e peça esclarecimento. Um plano `planejado` ainda não foi aprovado; peça aprovação antes de executá-lo. Planos `aprovado`, `em execução` ou `bloqueado` podem ser iniciados ou retomados conforme o pedido do usuário. Para planos `concluído` ou `abandonado`, peça confirmação antes de reabri-los.
+3. Leia o plano completo e as instruções relevantes do repositório. O plano usa cabeçalho YAML (`id`, `titulo`, `status`, `criado_em`, `atualizado_em`, `issue`, `branch`, `etapa_atual`), tarefas locais identificadas como `T01`, `T02` etc. e checkboxes `- [ ]`/`- [x]`. Confira a branch, o estado atual do código e o progresso real antes de continuar etapas marcadas como concluídas.
+4. Preserve todas as alterações preexistentes do usuário. Se elas conflitarem com o plano ou com os arquivos que precisam ser alterados, pare e pergunte como proceder; não descarte nem sobrescreva essas alterações.
+5. Confirme que `.devskill/plans/` continua ignorado por `.git/info/exclude`. Se a exclusão estiver ausente, preserve o arquivo existente, acrescente `/.devskill/plans/` e verifique novamente antes de atualizar o plano.
+6. Ao iniciar um plano `aprovado`, altere seu estado para `em execução`. Ao retomar um plano `bloqueado`, confirme que o bloqueio foi resolvido antes de voltar para `em execução`; se já estiver `em execução`, continue. Defina `etapa_atual` para a primeira tarefa ainda não concluída e atualize `atualizado_em` antes de começar.
+7. Marque uma tarefa `- [x]` somente depois de concluir e verificar seu resultado. Registre resultados de forma concisa em `Registro de execução`, atualize `atualizado_em` e defina `etapa_atual` para a próxima tarefa incompleta (ou `null` quando não houver). Mantenha `index.md` sincronizado usando as colunas `ID`, `Título`, `Estado`, `Branch` e `Arquivo`.
+8. Se surgir uma decisão que altere significativamente o comportamento, o escopo ou a arquitetura, ou uma dependência não prevista, interrompa o trabalho nessa decisão e pergunte ao usuário. Não invente requisitos nem marque uma etapa como concluída se estiver bloqueada.
+9. Execute as verificações previstas no plano e outras verificações focadas necessárias para as mudanças feitas. Marque validações `- [x]` somente após executá-las e registre os comandos e resultados, sem afirmar sucesso quando houver falhas.
+10. Ao terminar, confirme que todas as tarefas e validações foram concluídas, atualize `status` para `concluído`, limpe `etapa_atual` e sincronize `atualizado_em` e `index.md`. Se não puder prosseguir, deixe a tarefa incompleta, use `bloqueado` e registre o motivo e a próxima ação necessária.
+
+## Limites de execução
+
+- Faça somente as mudanças necessárias para cumprir o plano aprovado; não inclua refatorações ou limpeza sem relação direta.
+- Peça confirmação explícita antes de ações destrutivas ou efeitos externos, como apagar dados, publicar, fazer deploy, commit ou push.
+- Não altere `.gitignore` nem adicione os arquivos de planejamento ao controle de versão.
+- Não inclua segredos nem copie grandes trechos de código para os arquivos de planejamento.
+
+## Entrega
+
+Resuma o que foi implementado, os arquivos alterados, as verificações executadas e seus resultados. Informe o estado e o caminho do plano; se houver bloqueios, descreva-os claramente.
