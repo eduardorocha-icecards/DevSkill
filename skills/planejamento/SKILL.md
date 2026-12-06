@@ -10,12 +10,28 @@ Elabore um plano de implementação prático com base no repositório e no pedid
 
 ## Fluxo de trabalho
 
+0. Quando o pedido vier com `--com-testes`, ative o modo opcional `teste-primeiro`. Sem esse parâmetro, mantenha o fluxo padrão sem exigir testes ou uma fase separada de execução. O modo não é ativado automaticamente pela presença de palavras como “teste” no pedido; ele só é ativado por `--com-testes`.
+
 1. Resuma brevemente o resultado solicitado e identifique as restrições que afetam o design.
 2. Examine o código, os testes e a documentação relevantes do projeto. Siga os padrões existentes e rastreie os pontos de chamada diretamente relacionados; não presuma que o repositório está vazio ou que um design proposto já existe.
 3. Separe fatos verificados de suposições. Se o pedido estiver muito vago ou ambíguo, identifique as informações que faltam e faça perguntas claras e específicas antes de propor o plano. Agrupe perguntas relacionadas em uma única rodada quando possível. Não invente requisitos nem trate suposições de alto impacto como fatos. Para dúvidas de baixo impacto, ou quando a resposta puder ser inferida do repositório, declare uma suposição razoável e prossiga.
 4. Proponha a abordagem mais simples que atenda ao pedido. Mencione alternativas somente quando houver diferenças relevantes entre elas.
 5. Apresente um plano ordenado, indicando as áreas que provavelmente serão alteradas, os edge cases importantes e as etapas de validação pertinentes. Separe tarefas de implementação das tarefas de validação e aponte dependências entre etapas quando necessário.
 6. Cite caminhos de arquivos e símbolos relevantes para embasar as recomendações. Não afirme que testes ou verificações passaram se não tiverem sido executados.
+
+## Modo `--com-testes`
+
+Use este modo somente quando o pedido incluir explicitamente `--com-testes`. O modo padrão continua igual e não precisa incluir testes.
+
+No modo teste-primeiro:
+
+- O plano deve declarar `Modo de execução: teste-primeiro` em Escopo e restrições.
+- Separe a preparação da validação dos testes da implementação em tarefas distintas.
+- Inclua testes de regressão existentes, novos testes automatizados e testes de integração relevantes ao comportamento pedido.
+- Defina primeiro o baseline dos testes existentes e, em seguida, testes novos ou atualizados que falhem pela ausência da implementação sem mascarar falhas ambientais ou preexistentes.
+- Não registre os testes como aprovados até que sejam preparados e executados.
+- Termine o plano com uma validação de teste-primeiro e uma dependência explícita: a implementação só começa após o usuário confirmar o resultado da fase de testes.
+- Não determine antecipadamente se a implementação continuará na mesma janela, em contexto novo ou em subagente. Isso é escolhido pelo usuário após os testes passarem.
 
 ## Persistência do planejamento
 

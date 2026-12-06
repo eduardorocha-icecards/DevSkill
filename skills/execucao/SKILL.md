@@ -22,6 +22,23 @@ Execute o plano aprovado correspondente à tarefa atual. O plano salvo é a font
 10. Execute as verificações previstas no plano e outras verificações focadas necessárias para as mudanças feitas. Marque validações `- [x]` somente após executá-las e registre os comandos e resultados, sem afirmar sucesso quando houver falhas.
 11. Ao terminar, confirme que todas as tarefas e validações foram concluídas, atualize `status` para `concluído`, limpe `etapa_atual` e sincronize `atualizado_em` e `index.md`. Se não puder prosseguir, deixe a tarefa incompleta, use `bloqueado` e registre o motivo e a próxima ação necessária.
 
+## Fluxo teste-primeiro
+
+Use esta seção apenas quando o plano declarar explicitamente `Modo de execução: teste-primeiro`. Planos sem essa declaração seguem integralmente o fluxo padrão, sem exigir tarefas separadas de testes.
+
+1. Separe e identifique as tarefas de testes e implementação. Não prossiga para implementação enquanto houver tarefas de teste pendentes.
+2. Execute os testes de regressão existentes relevantes e prepare novos testes automatizados e testes de integração conforme o plano. Execute-os antes da implementação e registre os resultados.
+3. A fase falha quando um teste novo falha pela ausência da implementação esperada; ela passa somente após os testes serem considerados válidos e o ambiente não apresentar falhas não relacionadas.
+4. Atualize o plano com o baseline, os testes preparados, os resultados e `etapa_atual` na primeira tarefa de implementação ainda pendente.
+5. Pare antes de alterar a implementação e pergunte como continuar:
+   - continuar na mesma janela de contexto;
+   - iniciar um contexto novo com `new_context`, salvando primeiro o progresso consultável no plano e retomando depois com `/execucao`;
+   - delegar a implementação a um subagente em contexto separado.
+6. Se o usuário escolher continuar na mesma janela, retome as tarefas de implementação sem reiniciar a leitura do plano.
+7. Se escolher contexto novo, confirme que o plano e o índice estão atualizados, use `new_context` e não continue implementando nesta janela. Na retomada, releia o plano e continue somente a partir da etapa registrada.
+8. Se escolher subagente, forneça ao subagente o objetivo, os caminhos relevantes, o plano aprovado, o branch atual e o critério de validação. Não entregue decisões de arquitetura ou escopo não aprovadas. Revise o resultado na janela coordenadora e marque tarefas somente após verificar os arquivos e as validações.
+9. Após os testes e a implementação passarem, execute todas as validações previstas antes de concluir o plano.
+
 ## Limites de execução
 
 - Faça somente as mudanças necessárias para cumprir o plano aprovado; não inclua refatorações ou limpeza sem relação direta.

@@ -10,6 +10,12 @@ Skills reutilizáveis de desenvolvimento de software para o GitHub Copilot CLI.
 | `execucao` | Executar um plano de implementação aprovado e registrar seu progresso. |
 | `commit` | Criar commits Conventional Commits em pt-BR para as alterações de um plano concluído. |
 
+### Planejamento com testes
+
+Use `/planejamento --com-testes` quando a tarefa exigir uma fase teste-primeiro. Nesse modo, o plano separa testes de regressão, testes automatizados novos e testes de integração da implementação. Antes de implementar, a execução para os testes serem validados e o usuário pode escolher continuar na mesma janela, iniciar um contexto novo ou delegar a implementação a um subagente.
+
+O planejamento padrão continua sem exigência de testes.
+
 Instale as skills para o GitHub Copilot CLI com o GitHub CLI:
 
 ```sh
