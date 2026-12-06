@@ -8,12 +8,28 @@ Skills reutilizáveis de desenvolvimento de software para o GitHub Copilot CLI.
 | --- | --- |
 | `planejamento` | Analisar uma mudança de software e elaborar um plano de implementação antes de editar. |
 | `execucao` | Executar um plano de implementação aprovado e registrar seu progresso. |
+| `commit` | Criar commits Conventional Commits em pt-BR para as alterações de um plano concluído. |
 
 Instale as skills para o GitHub Copilot CLI com o GitHub CLI:
 
 ```sh
-gh skill install educroch/DevSkill planejamento --scope user
-gh skill install educroch/DevSkill execucao --scope user
+gh skill install educroch/DevSkill --all --scope user
 ```
 
 Para atualizar as skills instaladas, use `gh skill update`.
+
+## Validação e releases
+
+Pull requests para `main` validam os metadados das skills com `gh skill publish --dry-run`, executam os testes do cálculo de versão e analisam os workflows com `actionlint` e `zizmor`. O check agregado `required-checks` só passa quando todos esses jobs passam.
+
+Após o merge de um PR em `main`, o workflow identifica o PR associado ao commit e usa o prefixo da branch de origem:
+
+| Branch | Incremento | Exemplo a partir de `v0.1.0` |
+| --- | --- | --- |
+| `feat/<nome>` | Incrementa minor e zera patch | `v0.2.0` |
+| `fix/<nome>` | Incrementa patch | `v0.1.1` |
+| Outros prefixos | Não publica release | — |
+
+O arquivo `MAJOR_VERSION` define o major usado nas próximas versões. Ele começa em `0`; ao alterá-lo, o minor e o patch partem de zero antes de aplicar o incremento da branch. A publicação usa o commit mesclado, não substitui tags existentes e tenta novamente quando há concorrência; falhas não resolvidas permanecem visíveis para reexecução.
+
+`gh skill publish --dry-run` valida a estrutura e os metadados das skills. `actionlint` e `zizmor` analisam os workflows do GitHub Actions, mas não auditam semanticamente as instruções Markdown das skills; essa revisão continua sendo humana.

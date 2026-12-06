@@ -1,0 +1,144 @@
+name: Skill release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Find merged pull request
+        id: find-pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pull_requests="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '[.[] | select(.base.ref == "main" and .state == "closed" and .merged_at != null)]')"
+          count="$(jq 'length' <<< "$pull_requests")"
+          if [[ "$count" == "0" ]]; then
+            echo "No merged pull request is associated with this commit; skipping release."
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$count" != "1" ]]; then
+            echo "Expected one merged pull request for this commit, found $count." >&2
+            exit 1
+          fi
+
+          branch="$(jq -r '.[0].head.ref' <<< "$pull_requests")"
+          merge_sha="$(jq -r '.[0].merge_commit_sha // empty' <<< "$pull_requests")"
+          if [[ ! "$merge_sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "The associated pull request has an invalid merge commit SHA." >&2
+            exit 1
+          fi
+
+          printf 'eligible=true\nbranch=%s\nmerge_sha=%s\n' "$branch" "$merge_sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.find-pr.outputs.eligible == 'true'
+        with:
+          ref: ${{ steps.find-pr.outputs.merge_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Calculate candidate version
+        id: version
+        if: steps.find-pr.outputs.eligible == 'true'
+        env:
+          PR_BRANCH: ${{ steps.find-pr.outputs.branch }}
+        run: |
+          set +e
+          version="$(python3 scripts/next_version.py -- "$PR_BRANCH")"
+          status=$?
+          set -e
+
+          if [[ "$status" == "3" ]]; then
+            echo "Branch has no release prefix; skipping release."
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$status" != "0" ]]; then
+            exit "$status"
+          fi
+
+          printf 'eligible=true\nversion=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          echo "Candidate release: $version"
+
+      - name: Publish release without overwriting existing tags
+        if: steps.find-pr.outputs.eligible == 'true' && steps.version.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ steps.find-pr.outputs.branch }}
+          MERGE_SHA: ${{ steps.find-pr.outputs.merge_sha }}
+        run: |
+          git fetch --tags origin
+          version=""
+          while IFS= read -r existing_tag; do
+            if [[ ! "$existing_tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              continue
+            fi
+            if gh release view "$existing_tag" >/dev/null 2>&1; then
+              echo "Release $existing_tag already exists for this merge; treating rerun as successful."
+              exit 0
+            fi
+            if [[ -n "$version" ]]; then
+              echo "Multiple unreleased version tags point to this merge; refusing to guess." >&2
+              exit 1
+            fi
+            version="$existing_tag"
+          done < <(git tag --points-at "$MERGE_SHA" --list 'v*')
+
+          for attempt in 1 2 3; do
+            git fetch --tags origin
+            if [[ -z "$version" ]]; then
+              version="$(python3 scripts/next_version.py -- "$PR_BRANCH")"
+            fi
+
+            if tag_commit="$(git rev-parse --verify --quiet "refs/tags/${version}^{commit}")"; then
+              if [[ "$tag_commit" == "$MERGE_SHA" ]] && gh release view "$version" >/dev/null 2>&1; then
+                echo "Release $version already exists for this merge; treating rerun as successful."
+                exit 0
+              fi
+              if [[ "$tag_commit" != "$MERGE_SHA" ]]; then
+                echo "Tag $version was created concurrently; recalculating."
+                version=""
+                sleep "$attempt"
+                continue
+              fi
+            fi
+
+            if gh skill publish --tag "$version"; then
+              echo "Published $version from $MERGE_SHA."
+              exit 0
+            fi
+
+            git fetch --tags origin
+            if tag_commit="$(git rev-parse --verify --quiet "refs/tags/${version}^{commit}")"; then
+              if [[ "$tag_commit" == "$MERGE_SHA" ]] && gh release view "$version" >/dev/null 2>&1; then
+                echo "Release $version was published concurrently; treating rerun as successful."
+                exit 0
+              fi
+              if [[ "$tag_commit" != "$MERGE_SHA" ]]; then
+                echo "Tag $version was claimed by another merge; retrying."
+                version=""
+                sleep "$attempt"
+                continue
+              fi
+              echo "Tag $version points to this merge but the release is not available yet; retrying the same version."
+              sleep "$attempt"
+              continue
+            fi
+
+            echo "Could not publish $version; no tag collision explains the failure." >&2
+            exit 1
+          done
+
+          echo "Release remained contended after three attempts; rerun this workflow to retry." >&2
+          exit 1
