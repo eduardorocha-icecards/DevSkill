@@ -1,6 +1,7 @@
 ---
 name: planejamento
 description: Analisa uma mudança de software, esclarece pedidos vagos com perguntas e, após aprovação, salva o plano fora do controle de versão do projeto. Use quando pedirem o planejamento de uma funcionalidade, correção de bug relevante, migração ou mudança técnica, sem iniciar a implementação.
+license: MIT
 ---
 
 # Planejamento

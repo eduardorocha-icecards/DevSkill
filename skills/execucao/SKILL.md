@@ -1,6 +1,7 @@
 ---
 name: execucao
 description: Executa um plano de implementação aprovado salvo em .devskill/plans e registra o progresso. Use quando o usuário pedir a execução ou a retomada de um plano existente.
+license: MIT
 ---
 
 # Execução
