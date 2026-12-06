@@ -45,9 +45,11 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/zizmor"
           "$RUNNER_TEMP/zizmor/bin/python" -m pip install zizmor==1.33.1
       - name: Lint workflows
-        run: "$RUNNER_TEMP/bin/actionlint -color"
+        run: |
+          "$RUNNER_TEMP/bin/actionlint" -color
       - name: Audit workflow security
-        run: "$RUNNER_TEMP/zizmor/bin/zizmor .github/workflows"
+        run: |
+          "$RUNNER_TEMP/zizmor/bin/zizmor" .github/workflows
 
   required-checks:
     name: required-checks
