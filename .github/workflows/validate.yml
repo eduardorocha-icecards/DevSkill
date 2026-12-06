@@ -1,0 +1,72 @@
+name: Skills CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate skill metadata
+        run: gh skill publish --dry-run
+
+  version-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test release version calculation
+        run: python3 -m unittest discover -s tests -v
+
+  workflow-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install actionlint
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - name: Install zizmor
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zizmor"
+          "$RUNNER_TEMP/zizmor/bin/python" -m pip install zizmor==1.33.1
+      - name: Lint workflows
+        run: "$RUNNER_TEMP/bin/actionlint -color"
+      - name: Audit workflow security
+        run: "$RUNNER_TEMP/zizmor/bin/zizmor .github/workflows"
+
+  required-checks:
+    name: required-checks
+    if: always()
+    needs:
+      - validate-skills
+      - version-tests
+      - workflow-analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every validation job to pass
+        env:
+          SKILLS_RESULT: ${{ needs.validate-skills.result }}
+          VERSION_RESULT: ${{ needs.version-tests.result }}
+          WORKFLOW_RESULT: ${{ needs.workflow-analysis.result }}
+        run: |
+          if [[ "$SKILLS_RESULT" == "success" && "$VERSION_RESULT" == "success" && "$WORKFLOW_RESULT" == "success" ]]; then
+            echo "All required validation jobs passed."
+          else
+            echo "Validation failed or was skipped: skills=$SKILLS_RESULT, version=$VERSION_RESULT, workflows=$WORKFLOW_RESULT" >&2
+            exit 1
+          fi
