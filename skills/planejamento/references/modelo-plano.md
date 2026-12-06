@@ -42,6 +42,14 @@ etapa_atual: null
 
 - <Acrescente data, tarefa, mudança relevante e resultado da validação; não copie grandes trechos de saída.>
 
+## Alterações preexistentes antes da execução
+
+- Nenhuma.
+
+## Arquivos alterados durante execução
+
+- Nenhum.
+
 ## Bloqueios
 
 - Nenhum.
