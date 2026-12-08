@@ -28,13 +28,13 @@ Para atualizar as skills instaladas, use `gh skill update`.
 
 Pull requests para `main` validam os metadados das skills com `gh skill publish --dry-run`, executam os testes do cálculo de versão e analisam os workflows com `actionlint` e `zizmor`. O check agregado `required-checks` só passa quando todos esses jobs passam.
 
-Após o merge de um PR em `main`, o workflow identifica o PR associado ao commit e usa o prefixo da branch de origem:
+Após o merge de um PR em `main`, o workflow identifica o PR associado ao commit e usa o nome da branch de origem para decidir se publica uma release. Para isso, use exatamente o prefixo em minúsculas seguido por um nome não vazio:
 
-| Branch | Incremento | Exemplo a partir de `v0.1.0` |
-| --- | --- | --- |
-| `feat/<nome>` | Incrementa minor e zera patch | `v0.2.0` |
-| `fix/<nome>` | Incrementa patch | `v0.1.1` |
-| Outros prefixos | Não publica release | — |
+| Padrão da branch | Exemplo | Incremento | Próxima versão a partir de `v0.1.0` |
+| --- | --- | --- | --- |
+| `feat/<nome>` | `feat/add-new-skill` | Incrementa minor e zera patch | `v0.2.0` |
+| `fix/<nome>` | `fix/skill-metadata` | Incrementa patch | `v0.1.1` |
+| Outros prefixos (ou `feat/` / `fix/` sem nome) | `docs/readme` | Não publica release | — |
 
 O arquivo `MAJOR_VERSION` define o major usado nas próximas versões. Ele começa em `0`; ao alterá-lo, o minor e o patch partem de zero antes de aplicar o incremento da branch. A publicação usa o commit mesclado, não substitui tags existentes e tenta novamente quando há concorrência; falhas não resolvidas permanecem visíveis para reexecução.
 
