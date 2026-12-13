@@ -1,6 +1,6 @@
 # DevSkill
 
-Skills reutilizáveis de desenvolvimento de software para o GitHub Copilot CLI.
+Skills reutilizáveis de desenvolvimento de software para o GitHub Copilot CLI e o OpenCode.
 
 ## Skills disponíveis
 
@@ -16,13 +16,39 @@ Use `/planejamento --com-testes` quando a tarefa exigir uma fase teste-primeiro.
 
 O planejamento padrão continua sem exigência de testes.
 
-Instale as skills para o GitHub Copilot CLI com o GitHub CLI:
+## Instalação
+
+As skills seguem o formato Agent Skills, então o mesmo pacote e a mesma release atendem ao GitHub Copilot CLI e ao OpenCode.
+
+### GitHub Copilot CLI
 
 ```sh
 gh skill install educroch/DevSkill --all --scope user
 ```
 
-Para atualizar as skills instaladas, use `gh skill update`.
+### OpenCode
+
+```sh
+gh skill install educroch/DevSkill --all --scope user --agent opencode
+```
+
+O `--agent opencode` instala em `~/.config/opencode/skills`, de onde o OpenCode descobre as skills automaticamente. Para atualizar as skills instaladas, use `gh skill update`.
+
+### Como invocar cada skill
+
+| Skill | GitHub Copilot CLI | OpenCode |
+| --- | --- | --- |
+| `planejamento` | `/planejamento` e `/planejamento --com-testes` | `@planejamento` e `@planejamento --com-testes` |
+| `execucao` | `/execucao` | `@execucao` |
+| `commit` | `/commit` | `@commit` |
+
+No OpenCode, skills não viram comandos slash: cada skill é carregada pelo ID do diretório e pode ser invocada por menção (`@planejamento`) ou selecionada pelo agente a partir do `description`. No Copilot CLI, os comandos slash continuam iguais.
+
+Ao retomar um plano em contexto novo, use `new_context` no Copilot CLI e `/new` no OpenCode. Para delegar a implementação, use o subagente do Copilot CLI ou a ferramenta `subagent` do OpenCode.
+
+O skill `planejamento` grava o plano em `.devskill/plans/`. No OpenCode, isso exige o agent `build`, porque o agent `plan` só edita arquivos em `~/.opencode/plan`.
+
+Para editar as skills neste repositório com o OpenCode, o arquivo `.opencode/opencode.jsonc` já carrega `./skills` como fonte local.
 
 ## Validação e releases
 
