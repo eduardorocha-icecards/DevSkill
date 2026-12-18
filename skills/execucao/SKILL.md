@@ -50,8 +50,8 @@ Use esta seção apenas quando o plano declarar explicitamente `Modo de execuç�
 4. Atualize o plano com o baseline, os testes preparados, os resultados e `etapa_atual` na primeira tarefa de implementação ainda pendente.
 5. Pare antes de alterar a implementação e pergunte como continuar:
    - continuar na mesma janela de contexto;
-   - iniciar um contexto novo com `new_context`, salvando primeiro o progresso consultável no plano e retomando depois com `/execucao`;
-   - delegar a implementação a um subagente em contexto separado.
+   - iniciar um contexto novo, salvando primeiro o progresso consultável no plano e retomando depois pela skill de execução (no GitHub Copilot CLI, `new_context` e `/execucao`; no OpenCode, `/new` e `@execucao`);
+   - delegar a implementação a um subagente em contexto separado (no OpenCode, a ferramenta `subagent`).
 6. Se o usuário escolher continuar na mesma janela, retome as tarefas de implementação sem reiniciar a leitura do plano.
 7. Se escolher contexto novo, confirme que o plano e o índice estão atualizados, use `new_context` e não continue implementando nesta janela. Na retomada, releia o plano e continue somente a partir da etapa registrada.
 8. Se escolher subagente, forneça ao subagente o objetivo, os caminhos relevantes, o plano aprovado, as branches atuais dos sistemas envolvidos e o critério de validação. Não entregue decisões de arquitetura ou escopo não aprovadas. Revise o resultado na janela coordenadora e marque tarefas somente após verificar os arquivos e as validações.
