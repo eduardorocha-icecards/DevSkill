@@ -6,9 +6,13 @@ license: MIT
 
 # Commit
 
-Crie um commit local apenas para os arquivos gerados pela execução do plano correspondente. Nunca faça push, amend, rebase, reset ou force-push.
+Crie commits locais apenas para as alterações da execução do plano correspondente. Nunca faça push, amend, rebase, reset ou force-push. Um plano com `sistemas` no cabeçalho é compartilhado; planos antigos sem esse campo seguem o fluxo de um repositório.
 
 ## Fluxo de trabalho
+
+Identifique a pasta em que o agente foi aberto. Se ela estiver em um repositório Git, procure `.devskill/plans/index.md` na raiz do repositório; se estiver comprovadamente fora de um repositório, procure na própria pasta de abertura. Erros inesperados do Git não significam ausência de repositório: pare e informe o erro. Se o índice ou plano esperado não for encontrado, peça ao usuário sua localização; não escolha outro plano por suposição. Leia o índice e o plano antes de selecionar o fluxo abaixo.
+
+### Planos de um repositório
 
 1. Confirme a raiz do repositório, leia `.devskill/plans/index.md` e identifique o plano da execução que o usuário quer registrar. Se não houver correspondência única, peça esclarecimento.
 2. Leia o plano completo. Só prossiga se `status` for `concluído` e se `Arquivos alterados durante execução` contiver caminhos explícitos. Não use o próprio plano, o índice ou outros arquivos de `.devskill/plans/` como conteúdo do commit.
@@ -21,6 +25,15 @@ Crie um commit local apenas para os arquivos gerados pela execução do plano co
 9. Prepare o staging apenas das mudanças selecionadas: use `git add -- <caminhos>` somente quando todas as mudanças daquele arquivo forem do plano; para arquivos mistos, selecione hunks com `git add -p -- <caminho>` ou mecanismo equivalente. Nunca use staging amplo. Se houver conteúdo alheio já staged e não puder mantê-lo fora do commit sem alterar o estado preexistente, pare e peça orientação.
 10. Revise `git diff --cached --name-only`, `git diff --cached --check`, `git diff --cached --stat` e o diff staged completo. Confirme que o conteúdo staged corresponde apenas às mudanças selecionadas. Apresente a mensagem completa, os caminhos, um resumo do diff e peça confirmação explícita antes do commit. Se a pessoa não aprovar, não faça o commit e informe que o conteúdo selecionado continua staged; não descarte nem desfaça alterações.
 11. Após confirmação, confira novamente o diff staged e crie o commit local com a mensagem aprovada. Depois, verifique `git log -1` e `git status --short` e informe o hash, a mensagem e qualquer alteração que permaneceu sem commit.
+
+### Planos compartilhados
+
+1. Identifique um único plano `concluído` e leia-o integralmente. Se `sistemas` estiver vazio, pare e peça orientação. Resolva cada caminho em `sistemas` em relação à pasta de abertura registrada pelo local do plano, ou use o caminho absoluto informado. Confirme que cada sistema é a raiz de um repositório Git distinto; em caso de caminho inválido, duplicado, sistema sem Git ou erro de acesso, pare e peça orientação. Execute os comandos Git no repositório correspondente.
+2. Confira a branch atual de cada sistema contra a branch registrada para ele. Se divergir ou estiver ausente, pare e peça orientação. Confira também os registros por sistema de alterações preexistentes e arquivos alterados; valide os caminhos do manifesto conforme o fluxo de um repositório. Um sistema explicitamente registrado sem arquivos alterados não precisa de manifesto não vazio; registro ausente ou ambíguo exige orientação. Planos e índice nunca entram no commit.
+3. Para cada sistema, inspecione o status, os diffs staged e unstaged e o conteúdo de arquivos untracked. Selecione somente alterações atribuíveis ao plano, inclusive as claramente relacionadas fora do manifesto, seguindo as mesmas regras de separação, proteção de alterações alheias e tratamento de dúvidas do fluxo de um repositório. Se não houver alterações atribuíveis em um sistema, informe isso; não crie commit vazio.
+4. Processe cada repositório separadamente: prepare apenas suas alterações selecionadas, revise o diff staged completo e apresente mensagem e arquivos. Peça confirmação explícita para cada commit e, depois da confirmação, confira novamente o diff staged antes de criar o commit. Aplique o formato Conventional Commits e as demais regras de mensagem do fluxo de um repositório. Acrescente `Refs` apenas quando a issue do plano estiver identificada sem ambiguidade como pertencente àquele repositório; não atribua a mesma issue a outros sistemas por suposição.
+5. Após cada commit, verifique o hash e o status do respectivo repositório e registre o resultado por sistema em `Commits por sistema` antes de seguir para o próximo. Verifique a exclusão local antes de atualizar plano ou índice se estiverem em um repositório; se estiverem fora de qualquer repositório, não há exclusão Git a configurar. Se o registro falhar, pare e informe o commit já criado.
+6. Se houver falha, recusa ou ambiguidade, pare e informe os commits já criados, o sistema pendente e o conteúdo que permanecer staged; não desfaça commits nem alterações. Ao retomar, confira os hashes já registrados contra o histórico dos repositórios e não repita esses commits; examine novamente o estado dos sistemas pendentes.
 
 ## Segurança e escopo
 

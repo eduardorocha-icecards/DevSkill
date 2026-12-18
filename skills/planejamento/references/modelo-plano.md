@@ -1,5 +1,5 @@
 ---
-id: "<issue-N ou AAAA-MM-DD-slug>"
+id: "<issue-N ou AAAA-MM-DD-001-slug>"
 titulo: "<título curto>"
 status: aprovado
 criado_em: "AAAA-MM-DD"
@@ -7,6 +7,10 @@ atualizado_em: "AAAA-MM-DD"
 issue: null
 branch: null
 etapa_atual: null
+sistemas: # Somente em plano compartilhado; omita em planos de um repositório.
+  - nome: "<nome do sistema>"
+    caminho: "<raiz, relativa à pasta de abertura ou absoluta>"
+    branch: null
 ---
 
 # <Título do plano>
@@ -45,11 +49,15 @@ etapa_atual: null
 
 ## Alterações preexistentes antes da execução
 
-- Nenhuma.
+- Nenhuma. Em plano compartilhado, registre estado e caminhos separadamente para cada sistema.
 
 ## Arquivos alterados durante execução
 
-- Nenhum.
+- Nenhum. Em plano compartilhado, registre caminhos relativos à raiz de cada sistema, agrupados por sistema.
+
+## Commits por sistema
+
+- Em plano compartilhado, registre por sistema os commits confirmados e seus hashes ou o motivo de interrupção; omita esta seção em planos de um repositório.
 
 ## Bloqueios
 

@@ -10,6 +10,14 @@ Skills reutilizáveis de desenvolvimento de software para o GitHub Copilot CLI.
 | `execucao` | Executar um plano de implementação aprovado e registrar seu progresso. |
 | `commit` | Criar commits Conventional Commits em pt-BR para as alterações de um plano concluído. |
 
+### Planos locais e múltiplos sistemas
+
+Em um repositório Git, os planos ficam em `.devskill/plans/` na raiz e são excluídos localmente do controle de versão. Fora de um repositório, ficam em `.devskill/plans/` na pasta em que o agente foi aberto. São arquivos locais, não sincronizados; em um repositório, `git clean -fdX` pode removê-los.
+
+Um plano compartilhado identifica os caminhos dos sistemas envolvidos. A execução exige que cada sistema seja um repositório Git, registra suas alterações e branches separadamente e pede a escolha de branch em cada um. A skill `commit` revisa e confirma um commit por repositório; uma interrupção não desfaz commits anteriores.
+
+Planos sem issue usam `AAAA-MM-DD-001-<slug-curto>`, com sequência independente por dia e diretório, iniciada em `001`. Planos com issue mantêm `issue-<número>`; planos antigos continuam válidos.
+
 ### Planejamento com testes
 
 Use `/planejamento --com-testes` quando a tarefa exigir uma fase teste-primeiro. Nesse modo, o plano separa testes de regressão, testes automatizados novos e testes de integração da implementação. Antes de implementar, a execução para os testes serem validados e o usuário pode escolher continuar na mesma janela, iniciar um contexto novo ou delegar a implementação a um subagente.
